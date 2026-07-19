@@ -1,0 +1,299 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zxx" class="no-js">
+<head>
+    <!-- Mobile Specific Meta -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!-- Favicon-->
+    <link rel="shortcut icon" href="{% static 'img/fav.png' %}">
+    <!-- Author Meta -->
+    <meta name="author" content="colorlib">
+    <!-- Meta Description -->
+    <meta name="description" content="">
+    <!-- Meta Keyword -->
+    <meta name="keywords" content="">
+    <!-- meta character set -->
+    <meta charset="UTF-8">
+    <!-- Site Title -->
+    <title>Unsubscribe | Harrington Dental Excellence</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,400,300,500,600,700" rel="stylesheet"> 
+        <!--
+        CSS
+        ============================================= -->
+        <link rel="stylesheet" href="{% static 'css/linearicons.css' %}">
+        <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
+        <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+        <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+        <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">							
+        <link rel="stylesheet" href="{% static 'css/animate.min.css' %}">
+        <link rel="stylesheet" href="{% static 'css/jquery-ui.css' %}">			
+        <link rel="stylesheet" href="{% static 'css/owl.carousel.css' %}">
+        <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <style>
+        #loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+        #unsubscribe-form-container {
+            display: none;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #7c3aed;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #success-message, #error-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+    </style>
+    </head>
+    <body>	
+          <header id="header" id="home">
+          	<div class="header-top">
+          		<div class="container">
+                		<div class="row align-items-center">
+                			<div class="col-lg-6 col-sm-6 col-4 header-top-left no-padding">
+                     		<a href="index.html" class="logo-text">Dr. Harrington</a>			
+                			</div>
+                			<div class="col-lg-6 col-sm-6 col-8 header-top-right no-padding">
+                             <a class="btns" href="tel:+212 555 0178">(212) 555-0178</a>
+                             <a class="btns" href="mailto:team.drharrington@gmail.com">team.drharrington@gmail.com</a>		
+                             <a class="icons" href="tel:+212 555 0178">
+                                 <span class="lnr lnr-phone-handset"></span>
+                             </a>
+                             <a class="icons" href="mailto:team.drharrington@gmail.com">
+                                 <span class="lnr lnr-envelope"></span>
+                             </a>		
+                			</div>
+                		</div>			  					
+          		</div>
+              </div>
+              <div class="container main-menu">
+                  <div class="row align-items-center justify-content-between d-flex">
+                    <nav id="nav-menu-container">
+                      <ul class="nav-menu">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="services.html">Services</a></li>
+                        <li><a href="opening-hour.html">Opening Hours</a></li>
+                        <li><a href="pricing.html">Pricing</a></li>				          	          
+                        <li><a href="contact.html">Contact</a></li>
+                      </ul>
+                    </nav><!-- #nav-menu-container -->
+                      <div class="menu-social-icons">
+                          <a href="#"><i class="fa fa-facebook"></i></a>
+                          <a href="#"><i class="fa fa-twitter"></i></a>
+                          <a href="#"><i class="fa fa-instagram"></i></a>
+                          <a href="#"><i class="fa fa-youtube"></i></a>
+                      </div>	    		
+                  </div>
+              </div>
+            </header><!-- #header -->
+
+        <!-- Loading Spinner -->
+        <section class="section-gap" id="loading-spinner">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <div class="spinner"></div>
+                        <h3>Please wait while we process your request...</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <section class="section-gap" id="unsubscribe-form-container">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="text-center">
+                            <h1 class="mb-20">Unsubscribe From Our Newsletter</h1>
+                            <p>We respect your privacy. If you no longer wish to receive our emails, you can unsubscribe at any time.</p>
+                        </div>
+                        
+                        <div class="row mt-50">
+                            <div class="col-lg-12">
+                                <form class="appoinment-form" id="unsubscribe-form" method="POST" action="{% url 'unsubscribe_process' %}">
+                                    {% csrf_token %}
+                                    <div class="row">
+                                        <div class="col-lg-8 d-flex flex-column justify-content-center">
+                                            <input name="email" value="{{ email }}" placeholder="Enter your email address" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter your email address'" class="form-control" required="" type="email">
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <button class="primary-btn header-btn mt-20 text-uppercase w-100">Unsubscribe</button>
+                                        </div>
+                                    </div>
+                                    <p class="mt-20" style="color: #666; font-size: 14px;">
+                                        <strong>Note:</strong> Please allow 24-48 hours for your unsubscribe request to be processed.
+                                    </p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>	
+        </section>
+
+        <!-- Success Message -->
+        <section class="section-gap" id="success-message">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <h1 class="mb-20" style="color: #28a745;">Successfully Unsubscribed</h1>
+                        <p>You have been successfully unsubscribed from our newsletter. You will no longer receive emails from us.</p>
+                        <p>If you change your mind in the future, you can always subscribe again on our website.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Message -->
+        <section class="section-gap" id="error-message">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <h1 class="mb-20" style="color: #dc3545;">Something Went Wrong</h1>
+                        <p>There was an error processing your unsubscribe request. Please try again later or contact us directly.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- End Main Content -->
+
+        <!-- start footer Area -->		
+        <footer class="footer-area section-gap">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-2  col-md-6">
+                        <div class="single-footer-widget">
+                            <h6>Top Services</h6>
+                            <ul class="footer-nav">
+                                <li><a href="services.html">Cosmetic Dentistry</a></li>
+                                <li><a href="services.html">Implant Solutions</a></li>
+                                <li><a href="services.html">Orthodontics</a></li>
+                                <li><a href="services.html">Emergency Care</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4  col-md-6">
+                        <div class="single-footer-widget mail-chimp">
+                            <h6 class="mb-20">Contact Us</h6>
+                            <p>
+                                <strong>Address:</strong><br>
+                                42 Park Avenue, Suite 200<br>
+                                New York, NY 10016
+                            </p>
+                            <p>
+                                <strong>Phone:</strong> (212) 555-0178<br>
+                                <strong>Email:</strong> team.drharrington@gmail.com
+                            </p>
+                        </div>
+                    </div>							
+                    <div class="col-lg-6  col-md-12">
+                        <div class="single-footer-widget newsletter">
+                            <h6>Join the Harrington Family</h6>
+                            <p>Subscribe to receive exclusive offers, oral health tips, and priority appointment access. We respect your privacy - no spam, only excellence.</p>
+                            <div id="mc_embed_signup">
+                                <form target="_blank" novalidate="true" action="https://spondonit.us12.list-manage.com/subscribe/post?u=1462626880ade1ac87bd9c93a&id=92a4423d01" method="get" class="form-inline">
+
+                                    <div class="form-group row" style="width: 100%">
+                                        <div class="col-lg-8 col-md-12">
+                                            <input name="EMAIL" placeholder="Your Email Address" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Your Email Address '" required="" type="email">
+                                            <div style="position: absolute; left: -5000px;">
+                                                <input name="b_36c4fd991d266f23781ded980_aefe40901a" tabindex="-1" value="" type="text">
+                                            </div>
+                                        </div> 
+		
+                                        <div class="col-lg-4 col-md-12">
+                                            <button class="nw-btn primary-btn">Subscribe<span class="lnr lnr-arrow-right"></span></button>
+                                        </div> 
+                                    </div>		
+                                    <div class="info"></div>
+                                </form>
+                            </div>		
+                        </div>
+                    </div>					
+                </div>
+
+                <div class="row footer-bottom d-flex justify-content-between">
+                    <p class="col-lg-8 col-sm-12 footer-text m-0">
+ Copyright &copy; 2026 Harrington Dental Excellence | All rights reserved | Designed with precision by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+</p>
+                    <div class="col-lg-4 col-sm-12 footer-social">
+                        <a href="#"><i class="fa fa-facebook"></i></a>
+                        <a href="#"><i class="fa fa-twitter"></i></a>
+                        <a href="#"><i class="fa fa-instagram"></i></a>
+                        <a href="#"><i class="fa fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- End footer Area -->
+
+        <script src="{% static 'js/vendor/jquery-2.2.4.min.js' %}"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+        <script src="{% static 'js/vendor/bootstrap.min.js' %}"></script>			
+        <script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBhOdIF3Y9382fqJYt5I_sswSrEw5eihAA"></script>
+          <script src="{% static 'js/easing.min.js' %}"></script>			
+        <script src="{% static 'js/hoverIntent.js' %}"></script>
+        <script src="{% static 'js/superfish.min.js' %}"></script>	
+        <script src="{% static 'js/jquery.ajaxchimp.min.js' %}"></script>
+        <script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>	
+          <script src="{% static 'js/jquery-ui.js' %}"></script>			
+        <script src="{% static 'js/owl.carousel.min.js' %}"></script>						
+        <script src="{% static 'js/jquery.nice-select.min.js' %}"></script>							
+        <script src="{% static 'js/mail-script.js' %}"></script>	
+        <script src="{% static 'js/main.js' %}"></script>	
+        <script>
+            // Show loading for 5 seconds, then show unsubscribe form
+            setTimeout(function() {
+                document.getElementById('loading-spinner').style.display = 'none';
+                document.getElementById('unsubscribe-form-container').style.display = 'block';
+            }, 5000);
+
+            // Handle form submission with AJAX
+            document.getElementById('unsubscribe-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                var form = this;
+                var formData = new FormData(form);
+                
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('unsubscribe-form-container').style.display = 'none';
+                        document.getElementById('success-message').style.display = 'block';
+                    } else {
+                        document.getElementById('unsubscribe-form-container').style.display = 'none';
+                        document.getElementById('error-message').style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('unsubscribe-form-container').style.display = 'none';
+                    document.getElementById('error-message').style.display = 'block';
+                });
+            });
+        </script>
+    </body>
+</html>
