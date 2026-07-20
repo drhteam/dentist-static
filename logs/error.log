@@ -1,0 +1,2 @@
+2026-07-12 01:41:59,022 - ERROR - send_campaign - Failed to send to test@example.com (lead 1): Email send returned status: failed
+2026-07-12 03:40:10,780 - ERROR - send_campaign - Failed to send to hedob53142@fisedo.com (lead 2): Email send returned status: failed
