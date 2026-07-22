@@ -6,6 +6,7 @@ logger = logging.getLogger('email_bot')
 
 from django.template import Template, Context
 from django.utils.safestring import mark_safe
+from apps.leads.utils import build_greeting
 
 
 class TemplateRenderer:
@@ -19,7 +20,7 @@ class TemplateRenderer:
         'first_name', 'last_name', 'email', 'company',
         'job_title', 'phone', 'website', 'address',
         'city', 'state', 'zip_code', 'country',
-        'unsubscribe_url', 'tracking_pixel',
+        'unsubscribe_url', 'tracking_pixel', 'greeting',
     ]
 
     @classmethod
@@ -135,6 +136,7 @@ class TemplateRenderer:
             'country': 'United States',
             'unsubscribe_url': 'https://yourdomain.com/unsubscribe/',
             'tracking_pixel': 'https://yourdomain.com/track/open/',
+            'greeting': 'John',
         }
 
         # Override with provided lead data
@@ -172,6 +174,7 @@ class TemplateRenderer:
             'last_name': getattr(lead, 'last_name', ''),
             'company': getattr(lead, 'company', ''),
             'email': lead.email,
+            'greeting': build_greeting(getattr(lead, 'first_name', ''), lead.email),
             'job_title': getattr(lead, 'job_title', ''),
             'phone': getattr(lead, 'phone', ''),
             'website': getattr(lead, 'website', ''),

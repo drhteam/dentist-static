@@ -1,4 +1,6 @@
 import logging
+import subprocess
+import sys
 from datetime import timedelta
 from django.utils import timezone
 from django.db.models import Q
@@ -9,10 +11,31 @@ logger = logging.getLogger(__name__)
 class CampaignScheduler:
     """
     Manages campaign scheduling, execution, and status transitions.
+    Sending is launched in a separate process so it doesn't block the web server.
     """
 
     def __init__(self):
         pass
+
+    def _spawn_send_command(self, campaign_id):
+        """Launch send_campaign in a detached subprocess (non-blocking)."""
+        manage_py = self._get_manage_py_path()
+        subprocess.Popen(
+            [sys.executable, manage_py, 'send_campaign', f'--campaign-id={campaign_id}'],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL,
+            close_fds=True,
+        )
+        logger.info("Spawned send_campaign subprocess for campaign ID %s", campaign_id)
+
+    def _get_manage_py_path(self):
+        """Find manage.py relative to this file's location."""
+        import os
+        # This file is at apps/campaigns/scheduler.py, manage.py is 2 levels up
+        return os.path.normpath(
+            os.path.join(os.path.dirname(__file__), '..', '..', 'manage.py')
+        )
 
     def schedule_campaign(self, campaign, schedule_time):
         """Schedule a campaign for future execution"""
@@ -50,7 +73,7 @@ class CampaignScheduler:
         return started_count
 
     def start_campaign(self, campaign):
-        """Start executing a campaign"""
+        """Start executing a campaign (runs sending in a separate process)"""
         campaign.status = 'running'
         campaign.started_at = timezone.now()
         campaign.save(update_fields=['status', 'started_at', 'updated_at'])
@@ -67,9 +90,8 @@ class CampaignScheduler:
             campaign.name, lead_count
         )
 
-        # Trigger sending via management command
-        from django.core.management import call_command
-        call_command('send_campaign', campaign_id=campaign.pk)
+        # Launch sending in a separate process so the web server stays responsive
+        self._spawn_send_command(campaign.pk)
 
         return campaign
 
@@ -84,7 +106,7 @@ class CampaignScheduler:
         return campaign
 
     def resume_campaign(self, campaign):
-        """Resume a paused campaign"""
+        """Resume a running campaign (launches sending in a separate process)"""
         if campaign.status != 'paused':
             raise ValueError("Only paused campaigns can be resumed")
 
@@ -92,8 +114,7 @@ class CampaignScheduler:
         campaign.save(update_fields=['status', 'updated_at'])
         logger.info("Campaign '%s' resumed", campaign.name)
 
-        from django.core.management import call_command
-        call_command('send_campaign', campaign_id=campaign.pk)
+        self._spawn_send_command(campaign.pk)
 
         return campaign
 

@@ -1,5 +1,6 @@
 from django.test import TestCase
 from apps.leads.models import Lead, BlacklistedLead
+from apps.leads.utils import extract_name_from_email, build_greeting
 
 
 class LeadModelTest(TestCase):
@@ -29,3 +30,15 @@ class BlacklistedLeadModelTest(TestCase):
 
     def test_blacklisted_creation(self):
         self.assertEqual(str(self.blacklisted), 'spam@example.com')
+
+
+class LeadUtilsTest(TestCase):
+    def test_extract_name_from_email(self):
+        self.assertEqual(extract_name_from_email('john.doe@example.com'), 'John Doe')
+        self.assertEqual(extract_name_from_email('12345@example.com'), 'there')
+        self.assertEqual(extract_name_from_email(''), 'there')
+
+    def test_build_greeting(self):
+        self.assertEqual(build_greeting('john', 'john.doe@example.com'), 'John')
+        self.assertEqual(build_greeting(None, 'john.doe@example.com'), 'John Doe')
+        self.assertEqual(build_greeting(None, '12345@example.com'), 'there')

@@ -1,5 +1,11 @@
+import logging
+
 from django.db import models
 from django.utils import timezone
+from django.db.models.signals import pre_delete
+from django.dispatch import receiver
+
+logger = logging.getLogger(__name__)
 
 
 class Campaign(models.Model):
@@ -50,12 +56,12 @@ class Campaign(models.Model):
     )
     split_ratio = models.FloatField(default=0.5, help_text="Ratio for template A vs B (0.5 = 50/50)")
     
-    # Warmup
-    warmup_enabled = models.BooleanField(default=False)
-    warmup_start_date = models.DateField(null=True, blank=True)
-    
     # Control flags
     is_paused = models.BooleanField(default=False)
+    is_archived = models.BooleanField(
+        default=False,
+        help_text="Archived campaigns are hidden from normal workflows",
+    )
     
     # Stats
     total_leads = models.IntegerField(default=0)
@@ -92,6 +98,17 @@ class Campaign(models.Model):
         if self.total_leads > 0:
             return round((self.bounced_count / self.total_leads) * 100, 2)
         return 0.0
+
+
+@receiver(pre_delete, sender=Campaign)
+def log_campaign_deletion(sender, instance, **kwargs):
+    """Write an audit log whenever a campaign is deleted."""
+    logger.warning(
+        "Campaign DELETED: ID=%s, Name=%s, Status=%s",
+        instance.id,
+        instance.name,
+        instance.status,
+    )
 
 
 class CampaignLead(models.Model):

@@ -1,6 +1,7 @@
 import logging
 import sys
 import random
+import time
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from django.db.models import Count, F
@@ -117,9 +118,9 @@ class Command(BaseCommand):
         from apps.email_engine.models import EmailLog
         from apps.templates.renderer import TemplateRenderer
         from apps.email_engine.throttler import Throttler
-        from apps.email_engine.warmup import WarmupManager
 
         sender = EmailSender()
+        throttler = Throttler()
 
         # Mark campaign as running
         if campaign.status == 'draft':
@@ -156,7 +157,8 @@ class Command(BaseCommand):
             f'  Status: {campaign.get_status_display()}\n'
             f'  Batch size: {batch_size}\n'
             f'  A/B Testing: {"Enabled" if use_ab_testing else "Disabled"}\n'
-            f'  Documents: {campaign.current_document_id} to {max_document_id}'
+            f'  Documents: {campaign.current_document_id} to {max_document_id}\n'
+            f'  Rate: 1 email every 90 seconds (40/hour, 350/day)'
         )
 
         total_sent = 0
@@ -209,23 +211,23 @@ class Command(BaseCommand):
                 self.stdout.write(f'  Batch {batch_start + 1}-{batch_end}/{total_in_doc}')
 
                 for lead in batch:
-                    # Rate limiting
-                    if not self._check_rate_limits(campaign):
-                        self.stdout.write(self.style.WARNING('Rate limit reached. Pausing campaign.'))
+                    remaining_day = throttler.get_remaining_day(campaign)
+                    if remaining_day <= 0:
+                        self.stdout.write(self.style.WARNING('Daily cap reached. Pausing campaign.'))
+                        campaign.status = 'paused'
                         campaign.is_paused = True
-                        campaign.save(update_fields=['is_paused', 'updated_at'])
+                        campaign.save(update_fields=['status', 'is_paused', 'updated_at'])
                         self._finalize(campaign, total_sent, total_failed)
                         return
 
-                    # Warmup check
-                    if campaign.warmup_enabled:
-                        warmup_limit = WarmupManager.get_daily_limit(campaign)
-                        if campaign.sent_count >= warmup_limit:
-                            self.stdout.write(f'Warmup limit reached ({warmup_limit}). Pausing.')
-                            campaign.is_paused = True
-                            campaign.save(update_fields=['is_paused', 'updated_at'])
-                            self._finalize(campaign, total_sent, total_failed)
-                            return
+                    wait_time = throttler.wait_for_next_slot(campaign)
+                    if wait_time > 0:
+                        self.stdout.write(
+                            self.style.WARNING(
+                                f'Waiting {wait_time:.0f} seconds for the next send slot...'
+                            )
+                        )
+                        time.sleep(wait_time)
 
                     # A/B template variant
                     if use_ab_testing and random.random() < campaign.split_ratio:
@@ -268,6 +270,7 @@ class Command(BaseCommand):
                             campaign_lead.save()
                             Campaign.objects.filter(pk=campaign.pk).update(
                                 sent_count=F('sent_count') + 1,
+                                last_processed_index=lead.id,
                             )
                             doc_sent += 1
                         else:
@@ -298,25 +301,6 @@ class Command(BaseCommand):
             total_failed += doc_failed
 
         self._finalize(campaign, total_sent, total_failed)
-
-    def _check_rate_limits(self, campaign):
-        """Check all rate limits for the campaign"""
-        from apps.email_engine.throttler import Throttler
-
-        throttler = Throttler()
-        remaining = throttler.get_remaining()
-
-        if remaining['per_second'] <= 0:
-            logger.warning('Per-second limit reached for campaign %s', campaign.name)
-            return False
-        if remaining['per_hour'] <= 0:
-            logger.warning('Hourly limit reached for campaign %s', campaign.name)
-            return False
-        if remaining['per_day'] <= 0:
-            logger.warning('Daily limit reached for campaign %s', campaign.name)
-            return False
-
-        return True
 
     def _finalize(self, campaign, total_sent, total_failed):
         """Finalize campaign"""

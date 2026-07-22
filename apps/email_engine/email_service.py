@@ -1,10 +1,13 @@
 import logging
 import uuid
+from email.utils import parseaddr
+from urllib.parse import quote, urlparse
 from django.conf import settings
 from django.core.mail import send_mail, EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
 from .models import EmailLog
+from apps.leads.utils import build_greeting
 
 logger = logging.getLogger('email_bot')
 
@@ -25,7 +28,25 @@ class EmailService:
 
     def get_unsubscribe_url(self, email):
         """Generate unsubscribe URL"""
-        return f"{settings.SITE_URL}/unsubscribe/{email}/"
+        return f"{settings.SITE_URL}/unsubscribe/{quote(email, safe='')}/"
+
+    def _resolve_from_email(self):
+        raw_from = settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER or 'team.drharrington@gmail.com'
+        display_name, email_address = parseaddr(raw_from)
+        if not email_address:
+            email_address = settings.EMAIL_HOST_USER or 'team.drharrington@gmail.com'
+        if not display_name:
+            display_name = 'Dr. Harrington'
+        return f"{display_name} <{email_address}>"
+
+    def _build_headers(self, recipient_email, tracking_id):
+        site_url = settings.SITE_URL.rstrip('/')
+        message_domain = urlparse(site_url).hostname or 'localhost'
+        return {
+            'Message-ID': f'<{tracking_id}@{message_domain}>',
+            'List-Unsubscribe': f'<{site_url}/unsubscribe/?email={quote(recipient_email, safe="")}>',
+            'X-Mailer': 'Dr. Harrington Email System',
+        }
 
     def send_email(self, campaign, lead, template, subject):
         """Send a single email with tracking"""
@@ -35,6 +56,7 @@ class EmailService:
         context = {
             'first_name': lead.first_name or '',
             'last_name': lead.last_name or '',
+            'greeting': build_greeting(lead.first_name, lead.email),
             'email': lead.email,
             'company': lead.company or '',
             'tracking_pixel': self.get_tracking_pixel(tracking_id),
@@ -73,12 +95,9 @@ class EmailService:
             msg = EmailMultiAlternatives(
                 subject=subject or campaign.subject,
                 body=template.plain_text or '',
-                from_email=settings.DEFAULT_FROM_EMAIL,
+                from_email=self._resolve_from_email(),
                 to=[lead.email],
-                headers={
-                    'List-Unsubscribe': f'<{self.get_unsubscribe_url(lead.email)}>',
-                    'X-Mailer': 'EmailBot',
-                },
+                headers=self._build_headers(lead.email, tracking_id),
             )
             msg.attach_alternative(html_content, "text/html")
 

@@ -1,31 +1,51 @@
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bot_project.settings')
+import os, sys, re
+os.environ['DJANGO_SETTINGS_MODULE'] = 'bot_project.settings'
+sys.path.insert(0, os.getcwd())
 
 import django
 django.setup()
 
 from apps.templates.models import EmailTemplate
 
-t = EmailTemplate.objects.get(name='Campaign')
-old_html = t.html_content
-print("BEFORE FIX:")
-print('has_load_static:', '{% load static %}' in old_html)
-print('first_100:', repr(old_html[:100]))
+# Get template 3
+t = EmailTemplate.objects.get(id=3)
+print(f"Template: {t.name}")
+print(f"Contains '{{{{ email }}}}': {'{{ email }}' in t.html_content}")
+print(f"Contains '{{{{ greeting }}}}': {'{{ greeting }}' in t.html_content}")
 
-# Remove {% load static %} tag - both wrapped in <p> and standalone
-new_html = old_html.replace('<p>{% load static %}</p>', '')
-new_html = new_html.replace('{% load static %}', '')
+# Find all greeting patterns
+matches = list(re.finditer(r'Hi.*?\{\{.*?\}\}', t.html_content))
+print(f"\nGreeting lines found: {len(matches)}")
+for m in matches:
+    start = max(0, m.start() - 50)
+    end = min(len(t.html_content), m.end() + 50)
+    context = t.html_content[start:end]
+    print(f"  At position {m.start()}: ...{repr(context)}...")
 
-t.html_content = new_html
-t.save()
+if '{{ email }}' in t.html_content:
+    # Replace {{ email }} with {{ greeting }} in the greeting line
+    # Be precise: only replace the greeting occurrence
+    old = '<strong style="color: #0f172a;">Hi {{ email }},</strong>'
+    new = '<strong style="color: #0f172a;">Hi {{ greeting }},</strong>'
+    if old in t.html_content:
+        t.html_content = t.html_content.replace(old, new)
+        t.save()
+        print(f"\nReplaced greeting line!")
+    else:
+        # Try alternate patterns
+        if 'Hi {{ email }}' in t.html_content:
+            t.html_content = t.html_content.replace('Hi {{ email }}', 'Hi {{ greeting }}')
+            t.save()
+            print(f"\nReplaced with alternate pattern!")
+        else:
+            print(f"\nCould not find exact pattern to replace")
+            # Print what's around "Hi"
+            idx = t.html_content.find('Hi {{')
+            if idx >= 0:
+                print(f"Found 'Hi {{' at {idx}: {repr(t.html_content[idx:idx+100])}")
 
-# Re-read from DB to verify
-t2 = EmailTemplate.objects.get(name='Campaign')
-print("\nAFTER FIX:")
-print('has_load_static:', '{% load static %}' in t2.html_content)
-print('first_100:', repr(t2.html_content[:100]))
-print('has_tracking_pixel:', 'tracking_pixel' in t2.html_content)
-print('has_unsubscribe_url:', 'unsubscribe_url' in t2.html_content)
+# Verify
+t2 = EmailTemplate.objects.get(id=3)
+print(f"\nAfter fix:")
+print(f"Contains '{{{{ email }}}}': {'{{ email }}' in t2.html_content}")
+print(f"Contains '{{{{ greeting }}}}': {'{{ greeting }}' in t2.html_content}")

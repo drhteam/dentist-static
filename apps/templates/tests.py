@@ -1,5 +1,7 @@
 from django.test import TestCase
 from apps.templates.models import EmailTemplate
+from apps.templates.renderer import TemplateRenderer
+from apps.leads.models import Lead
 
 
 class EmailTemplateModelTest(TestCase):
@@ -26,3 +28,26 @@ class EmailTemplateModelTest(TestCase):
         cloned = self.template.clone()
         self.assertEqual(cloned.name, 'Welcome Email (Copy)')
         self.assertFalse(cloned.is_active)
+
+
+class TemplateRendererGreetingTest(TestCase):
+    def test_render_for_lead_includes_safe_greeting(self):
+        template = EmailTemplate.objects.create(
+            name='Greeting Template',
+            subject='Hello {{ greeting }}',
+            html_content='<p>Hello {{ greeting }},</p><p>{{ unsubscribe_url }}</p>',
+            plain_text='Hello {{ greeting }},',
+            is_active=True,
+        )
+        lead = Lead.objects.create(
+            email='john.doe@example.com',
+            first_name='',
+            last_name='Doe',
+            company='Test Corp',
+        )
+
+        rendered = TemplateRenderer.render_for_lead(lead, template)
+
+        self.assertEqual(rendered['context']['greeting'], 'John Doe')
+        self.assertIn('Hello John Doe', rendered['subject'])
+        self.assertIn('Hello John Doe', rendered['html'])

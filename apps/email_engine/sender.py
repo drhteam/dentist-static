@@ -1,6 +1,8 @@
 import logging
 import uuid
 import re
+from email.utils import parseaddr
+from urllib.parse import quote, urlparse
 from django.core.mail import EmailMultiAlternatives
 from django.template import Template, Context
 from django.conf import settings
@@ -9,6 +11,7 @@ from django.db.models import F
 from .models import EmailLog, Bounce, Tracking
 from .retry import RetryHandler
 from .throttler import Throttler
+from apps.leads.utils import build_greeting
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +22,31 @@ class EmailSender:
     def __init__(self):
         self.retry_handler = RetryHandler()
         self.throttler = Throttler()
+
+    def _resolve_from_email(self):
+        """Return a consistently formatted from address."""
+        raw_from = settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER or 'team.drharrington@gmail.com'
+        display_name, email_address = parseaddr(raw_from)
+
+        if not email_address:
+            email_address = settings.EMAIL_HOST_USER or 'team.drharrington@gmail.com'
+
+        if not display_name:
+            display_name = 'Dr. Harrington'
+
+        return f"{display_name} <{email_address}>"
+
+    def _build_headers(self, recipient_email, tracking_id):
+        """Build a standard, safe set of email headers."""
+        site_url = settings.SITE_URL.rstrip('/')
+        message_domain = urlparse(site_url).hostname or 'localhost'
+        unsubscribe_email = quote(recipient_email, safe='')
+
+        return {
+            'Message-ID': f'<{tracking_id}@{message_domain}>',
+            'List-Unsubscribe': f'<{site_url}/unsubscribe/?email={unsubscribe_email}>',
+            'X-Mailer': 'Dr. Harrington Email System',
+        }
 
     def send_campaign_email(self, lead, template, campaign=None, context=None):
         """Send a single campaign email to one lead"""
@@ -33,13 +61,15 @@ class EmailSender:
 
         # Build context with lead data
         site_url = settings.SITE_URL.rstrip('/')
+        encoded_email = quote(lead.email, safe='')
         full_context = {
             'first_name': lead.first_name or '',
             'last_name': lead.last_name or '',
             'full_name': f"{lead.first_name or ''} {lead.last_name or ''}".strip(),
             'email': lead.email,
             'company': lead.company or '',
-            'unsubscribe_url': f"{site_url}/unsubscribe/?email={lead.email}",
+            'greeting': build_greeting(lead.first_name, lead.email),
+            'unsubscribe_url': f"{site_url}/unsubscribe/?email={encoded_email}",
             'tracking_pixel': f"{site_url}/track/open/{tracking_id}/",
             **context,
         }
@@ -77,21 +107,21 @@ class EmailSender:
                 )
 
             # Build email
-            from_email = settings.DEFAULT_FROM_EMAIL
+            from_email = self._resolve_from_email()
+            # Generate plain text fallback if none provided
+            if not plain_text and html_body:
+                import re
+                plain_text = re.sub(r'<[^>]+>', '', html_body).strip()
+            headers = self._build_headers(lead.email, tracking_id)
             msg = EmailMultiAlternatives(
                 subject=subject,
                 body=plain_text or html_body,
                 from_email=from_email,
                 to=[lead.email],
-                headers={
-                    'Message-ID': (f'<{tracking_id}@'
-                                   f'{settings.SITE_URL.replace("http://", "").replace("https://", "").strip("/")}>'),
-                    'List-Unsubscribe': f'<{settings.SITE_URL}/unsubscribe/confirm/{lead.email}/>',
-                }
+                headers=headers,
             )
-            if html_body and plain_text:
+            if html_body:
                 msg.attach_alternative(html_body, "text/html")
-
             # Send
             msg.send(fail_silently=False)
 
@@ -104,7 +134,7 @@ class EmailSender:
                 subject=subject,
                 status='sent',
                 tracking_id=tracking_id,
-                message_id=msg.extra_headers.get('Message-ID'),
+                message_id=headers.get('Message-ID'),
             )
 
             # Update lead status
@@ -174,14 +204,19 @@ class EmailSender:
                     error_message='Rate limited'
                 )
 
-            from_email = settings.DEFAULT_FROM_EMAIL
+            from_email = self._resolve_from_email()
+            # Generate plain text fallback if none provided
+            if not plain_text and html_body:
+                plain_text = re.sub(r'<[^>]+>', '', html_body).strip()
+            headers = self._build_headers(recipient_email, tracking_id)
             msg = EmailMultiAlternatives(
                 subject=subject,
                 body=plain_text or html_body,
                 from_email=from_email,
                 to=[recipient_email],
+                headers=headers,
             )
-            if html_body and plain_text:
+            if html_body:
                 msg.attach_alternative(html_body, "text/html")
 
             msg.send(fail_silently=False)
@@ -191,7 +226,7 @@ class EmailSender:
                 campaign=campaign, lead=lead,
                 recipient_email=recipient_email, subject=subject,
                 status='sent', tracking_id=tracking_id,
-                message_id=msg.extra_headers.get('Message-ID'),
+                message_id=headers.get('Message-ID'),
             )
 
         except Exception as e:
@@ -233,7 +268,7 @@ class EmailSender:
     def _inject_unsubscribe_link(self, html_body, email):
         """Inject unsubscribe link into email HTML (idempotent - skips if already present)"""
         site_url = settings.SITE_URL.rstrip('/')
-        unsubscribe_url = f"{site_url}/unsubscribe/?email={email}"
+        unsubscribe_url = f"{site_url}/unsubscribe/?email={quote(email, safe='')}"
         
         # Skip if unsubscribe link already exists in the body (e.g. from template {{ unsubscribe_url }})
         if unsubscribe_url in html_body:

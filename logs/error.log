@@ -1,2 +1,10 @@
 2026-07-12 01:41:59,022 - ERROR - send_campaign - Failed to send to test@example.com (lead 1): Email send returned status: failed
 2026-07-12 03:40:10,780 - ERROR - send_campaign - Failed to send to hedob53142@fisedo.com (lead 2): Email send returned status: failed
+2026-07-20 16:22:33,221 - ERROR - send_campaign - Failed to send to osascasual@gmail.com (lead 5303): Email send returned status: pending
+2026-07-20 19:13:15,457 - ERROR - send_campaign - Failed to send to osascasual@gmail.com (lead 5303): Email send returned status: pending
+2026-07-22 02:07:29,004 - ERROR - send_campaign - Failed to send to greatgreatmrgreat@gmail.com (lead 5302): Email send returned status: failed
+2026-07-22 02:07:50,145 - ERROR - send_campaign - Failed to send to osascasual@gmail.com (lead 5303): Email send returned status: failed
+2026-07-22 02:10:06,104 - ERROR - send_campaign - Failed to send to greatgreatmrgreat@gmail.com (lead 5302): Email send returned status: failed
+2026-07-22 02:10:27,188 - ERROR - send_campaign - Failed to send to osascasual@gmail.com (lead 5303): Email send returned status: failed
+2026-07-22 02:34:13,236 - ERROR - send_campaign - Failed to send to greatgreatmrgreat@gmail.com (lead 5302): Email send returned status: failed
+2026-07-22 02:34:34,362 - ERROR - send_campaign - Failed to send to osascasual@gmail.com (lead 5303): Email send returned status: failed
