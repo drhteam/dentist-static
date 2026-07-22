@@ -21,26 +21,36 @@
         <!--
         CSS
         ============================================= -->
-        <link rel="stylesheet" href="{% static 'css/linearicons.css' %}">
-        <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
-        <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
-        <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
-        <link rel="stylesheet" href="{% static 'css/nice-select.css' %}">							
-        <link rel="stylesheet" href="{% static 'css/animate.min.css' %}">
-        <link rel="stylesheet" href="{% static 'css/jquery-ui.css' %}">			
-        <link rel="stylesheet" href="{% static 'css/owl.carousel.css' %}">
-        <link rel="stylesheet" href="{% static 'css/main.css' %}">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/linearicons.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/bootstrap.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/magnific-popup.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/nice-select.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/animate.min.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/jquery-ui.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/owl.carousel.css">
+<link rel="stylesheet" href="https://drhteam.github.io/dentist-static/css/main.css">
     <style>
+        /* Loading Spinner - Centered vertically */
         #loading-spinner {
+            min-height: 60vh;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 60px 20px;
+            padding: 40px 20px;
         }
+
+        #loading-spinner h3 {
+            margin-top: 20px;
+            color: #555;
+            font-weight: 400;
+            font-size: 18px;
+        }
+
         #unsubscribe-form-container {
             display: none;
         }
+
         .spinner {
             border: 4px solid #f3f3f3;
             border-top: 4px solid #7c3aed;
@@ -48,16 +58,41 @@
             width: 50px;
             height: 50px;
             animation: spin 1s linear infinite;
-            margin-bottom: 20px;
+            margin: 0 auto;
         }
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+
         #success-message, #error-message {
             display: none;
             text-align: center;
             padding: 40px 20px;
+            min-height: 40vh;
+        }
+        
+        /* Ensure email field and button are on the same row */
+        #unsubscribe-form .row.align-items-stretch {
+            display: flex;
+            flex-wrap: nowrap;
+        }
+        #unsubscribe-form .btn-col {
+            display: flex;
+            align-items: stretch;
+        }
+        #unsubscribe-form .btn-col .primary-btn {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0 5px 5px 0;
+            white-space: nowrap;
+        }
+        #unsubscribe-form .email-col .form-control {
+            height: 100%;
+            border-radius: 5px 0 0 5px;
         }
     </style>
     </head>
@@ -105,7 +140,7 @@
             </header><!-- #header -->
 
         <!-- Loading Spinner -->
-        <section class="section-gap" id="loading-spinner">
+        <section id="loading-spinner" style="min-height: 60vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-lg-8 text-center">
@@ -130,12 +165,12 @@
                             <div class="col-lg-12">
                                 <form class="appoinment-form" id="unsubscribe-form" method="POST" action="{% url 'unsubscribe_process' %}">
                                     {% csrf_token %}
-                                    <div class="row">
-                                        <div class="col-lg-8 d-flex flex-column justify-content-center">
+                                    <div class="row align-items-stretch">
+                                        <div class="col-lg-8 email-col d-flex flex-column justify-content-center">
                                             <input name="email" value="{{ email }}" placeholder="Enter your email address" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter your email address'" class="form-control" required="" type="email">
                                         </div>
-                                        <div class="col-lg-4">
-                                            <button class="primary-btn header-btn mt-20 text-uppercase w-100">Unsubscribe</button>
+                                        <div class="col-lg-4 btn-col">
+                                            <button class="primary-btn header-btn text-uppercase w-100">Unsubscribe</button>
                                         </div>
                                     </div>
                                     <p class="mt-20" style="color: #666; font-size: 14px;">
@@ -248,7 +283,6 @@
         <script src="{% static 'js/vendor/jquery-2.2.4.min.js' %}"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
         <script src="{% static 'js/vendor/bootstrap.min.js' %}"></script>			
-        <script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBhOdIF3Y9382fqJYt5I_sswSrEw5eihAA"></script>
           <script src="{% static 'js/easing.min.js' %}"></script>			
         <script src="{% static 'js/hoverIntent.js' %}"></script>
         <script src="{% static 'js/superfish.min.js' %}"></script>	
