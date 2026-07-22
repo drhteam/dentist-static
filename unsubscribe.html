@@ -20,25 +20,90 @@
         <!--
         CSS
         ============================================= -->
-        <link rel="stylesheet" href="css/linearicons.css">
-        <link rel="stylesheet" href="css/font-awesome.min.css">
-        <link rel="stylesheet" href="css/bootstrap.css">
-        <link rel="stylesheet" href="css/magnific-popup.css">
-        <link rel="stylesheet" href="css/nice-select.css">							
-        <link rel="stylesheet" href="css/animate.min.css">
-        <link rel="stylesheet" href="css/jquery-ui.css">			
-        <link rel="stylesheet" href="css/owl.carousel.css">
-        <link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/linearicons.css">
+<link rel="stylesheet" href="css/font-awesome.min.css">
+<link rel="stylesheet" href="css/bootstrap.css">
+<link rel="stylesheet" href="css/magnific-popup.css">
+<link rel="stylesheet" href="css/nice-select.css">
+<link rel="stylesheet" href="css/animate.min.css">
+<link rel="stylesheet" href="css/jquery-ui.css">
+<link rel="stylesheet" href="css/owl.carousel.css">
+<link rel="stylesheet" href="css/main.css">
+    <style>
+        /* Loading Spinner - Centered vertically */
+        #loading-spinner {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        #loading-spinner h3 {
+            margin-top: 20px;
+            color: #555;
+            font-weight: 400;
+            font-size: 18px;
+        }
+
+        #unsubscribe-form-container {
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #7c3aed;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #success-message, #error-message {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            min-height: 40vh;
+        }
+        
+        /* Ensure email field and button are on the same row */
+        #unsubscribe-form .row.align-items-stretch {
+            display: flex;
+            flex-wrap: nowrap;
+        }
+        #unsubscribe-form .btn-col {
+            display: flex;
+            align-items: stretch;
+        }
+        #unsubscribe-form .btn-col .primary-btn {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0 5px 5px 0;
+            white-space: nowrap;
+        }
+        #unsubscribe-form .email-col .form-control {
+            height: 100%;
+            border-radius: 5px 0 0 5px;
+        }
+    </style>
     </head>
     <body>	
           <header id="header" id="home">
           	<div class="header-top">
           		<div class="container">
-               		<div class="row align-items-center">
-               			<div class="col-lg-6 col-sm-6 col-4 header-top-left no-padding">
-                     		<a href="index.html" class="logo-text">Dr. Harrington</a>			
-               			</div>
-               			<div class="col-lg-6 col-sm-6 col-8 header-top-right no-padding">
+                		<div class="row align-items-center">
+                			<div class="col-lg-6 col-sm-6 col-4 header-top-left no-padding">
+                      <a href="https://drhteam.github.io/dentist-static/index.html" class="logo-text">Dr. Harrington</a>			
+                			</div>
+                			<div class="col-lg-6 col-sm-6 col-8 header-top-right no-padding">
                              <a class="btns" href="tel:+212 555 0178">(212) 555-0178</a>
                              <a class="btns" href="mailto:team.drharrington@gmail.com">team.drharrington@gmail.com</a>		
                              <a class="icons" href="tel:+212 555 0178">
@@ -47,38 +112,46 @@
                              <a class="icons" href="mailto:team.drharrington@gmail.com">
                                  <span class="lnr lnr-envelope"></span>
                              </a>		
-               			</div>
-               		</div>			  					
+                			</div>
+                		</div>			  					
           		</div>
-             </div>
-             <div class="container main-menu">
-                 <div class="row align-items-center justify-content-between d-flex">
-                   <nav id="nav-menu-container">
-                     <ul class="nav-menu">
-                       <li><a href="index.html">Home</a></li>
-                       <li><a href="about.html">About</a></li>
-                       <li><a href="services.html">Services</a></li>
-                       <li><a href="opening-hour.html">Opening Hours</a></li>
-                       <li><a href="pricing.html">Pricing</a></li>				          	          
-                       <li><a href="contact.html">Contact</a></li>
+              </div>
+              <div class="container main-menu">
+                  <div class="row align-items-center justify-content-between d-flex">
+                    <nav id="nav-menu-container">
+                      <ul class="nav-menu">
+                        <li><a href="https://drhteam.github.io/dentist-static/index.html">Home</a></li>
+                        <li><a href="https://drhteam.github.io/dentist-static/about.html">About</a></li>
+                        <li><a href="https://drhteam.github.io/dentist-static/services.html">Services</a></li>
+                        <li><a href="https://drhteam.github.io/dentist-static/opening-hour.html">Opening Hours</a></li>
+                        <li><a href="https://drhteam.github.io/dentist-static/pricing.html">Pricing</a></li>				          	          
+                        <li><a href="https://drhteam.github.io/dentist-static/contact.html">Contact</a></li>
                       </ul>
-                      <div class="nav-phone-link">
-                          <a href="tel:+212 555 0178"><i class="fa fa-phone"></i> (212) 555-0178</a>
-                          <a href="mailto:team.drharrington@gmail.com"><i class="fa fa-envelope"></i> team.drharrington@gmail.com</a>
-                      </div>
                     </nav><!-- #nav-menu-container -->
-                     <div class="menu-social-icons">
-                         <a href="#"><i class="fa fa-facebook"></i></a>
-                         <a href="#"><i class="fa fa-twitter"></i></a>
-                         <a href="#"><i class="fa fa-instagram"></i></a>
-                         <a href="#"><i class="fa fa-youtube"></i></a>
-                     </div>	    		
-                 </div>
-             </div>
-           </header><!-- #header -->
+                      <div class="menu-social-icons">
+                          <a href="#"><i class="fa fa-facebook"></i></a>
+                          <a href="#"><i class="fa fa-twitter"></i></a>
+                          <a href="#"><i class="fa fa-instagram"></i></a>
+                          <a href="#"><i class="fa fa-youtube"></i></a>
+                      </div>	    		
+                  </div>
+              </div>
+            </header><!-- #header -->
+
+        <!-- Loading Spinner -->
+        <section id="loading-spinner" style="min-height: 60vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <div class="spinner"></div>
+                        <h3>Please wait while we process your request...</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- Main Content -->
-        <section class="section-gap">
+        <section class="section-gap" id="unsubscribe-form-container">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-lg-8">
@@ -89,13 +162,13 @@
                         
                         <div class="row mt-50">
                             <div class="col-lg-12">
-                                <form class="appoinment-form" id="unsubscribe-form" action="#">
-                                    <div class="row">
-                                        <div class="col-lg-8 d-flex flex-column justify-content-center">
-                                            <input name="email" placeholder="Enter your email address" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter your email address'" class="form-control" required="" type="email">
+                                <form class="appoinment-form" id="unsubscribe-form" method="POST" action="https://email-bot-render-roy9.onrender.com/unsubscribe/process/">
+                                    <div class="row align-items-stretch">
+                                        <div class="col-lg-8 email-col d-flex flex-column justify-content-center">
+                                            <input name="email" id="email-input" placeholder="Enter your email address" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter your email address'" class="form-control" required="" type="email">
                                         </div>
-                                        <div class="col-lg-4">
-                                            <button class="primary-btn header-btn mt-20 text-uppercase w-100">Unsubscribe</button>
+                                        <div class="col-lg-4 btn-col">
+                                            <button class="primary-btn header-btn text-uppercase w-100">Unsubscribe</button>
                                         </div>
                                     </div>
                                     <p class="mt-20" style="color: #666; font-size: 14px;">
@@ -108,6 +181,31 @@
                 </div>
             </div>	
         </section>
+
+        <!-- Success Message -->
+        <section class="section-gap" id="success-message">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <h1 class="mb-20" style="color: #28a745;">Successfully Unsubscribed</h1>
+                        <p>You have been successfully unsubscribed from our newsletter. You will no longer receive emails from us.</p>
+                        <p>If you change your mind in the future, you can always subscribe again on our website.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Message -->
+        <section class="section-gap" id="error-message">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 text-center">
+                        <h1 class="mb-20" style="color: #dc3545;">Something Went Wrong</h1>
+                        <p>There was an error processing your unsubscribe request. Please try again later or contact us directly.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
         <!-- End Main Content -->
 
         <!-- start footer Area -->		
@@ -118,10 +216,10 @@
                         <div class="single-footer-widget">
                             <h6>Top Services</h6>
                             <ul class="footer-nav">
-                                <li><a href="services.html">Cosmetic Dentistry</a></li>
-                                <li><a href="services.html">Implant Solutions</a></li>
-                                <li><a href="services.html">Orthodontics</a></li>
-                                <li><a href="services.html">Emergency Care</a></li>
+                                <li><a href="https://drhteam.github.io/dentist-static/services.html">Cosmetic Dentistry</a></li>
+                                <li><a href="https://drhteam.github.io/dentist-static/services.html">Implant Solutions</a></li>
+                                <li><a href="https://drhteam.github.io/dentist-static/services.html">Orthodontics</a></li>
+                                <li><a href="https://drhteam.github.io/dentist-static/services.html">Emergency Care</a></li>
                             </ul>
                         </div>
                     </div>
@@ -130,8 +228,8 @@
                             <h6 class="mb-20">Contact Us</h6>
                             <p>
                                 <strong>Address:</strong><br>
-                                Suite 705, 8671 Wilshire Blvd,<br>
-                                Beverly Hills, CA, 90211
+                                42 Park Avenue, Suite 200<br>
+                                New York, NY 10016
                             </p>
                             <p>
                                 <strong>Phone:</strong> (212) 555-0178<br>
@@ -194,5 +292,58 @@
         <script src="js/jquery.nice-select.min.js"></script>							
         <script src="js/mail-script.js"></script>	
         <script src="js/main.js"></script>	
+        <script>
+            // Get email from URL parameter
+            function getParameterByName(name) {
+                var url = window.location.href;
+                name = name.replace(/[\[\]]/g, '\\$&');
+                var regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)');
+                var results = regex.exec(url);
+                if (!results) return null;
+                if (!results[2]) return '';
+                return decodeURIComponent(results[2].replace(/\+/g, ' '));
+            }
+            
+            // Pre-fill email from URL parameter
+            var emailParam = getParameterByName('email');
+            if (emailParam) {
+                document.getElementById('email-input').value = emailParam;
+            }
+
+            // Show loading for 5 seconds, then show unsubscribe form
+            setTimeout(function() {
+                document.getElementById('loading-spinner').style.display = 'none';
+                document.getElementById('unsubscribe-form-container').style.display = 'block';
+            }, 5000);
+
+            // Handle form submission with AJAX
+            document.getElementById('unsubscribe-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                var form = this;
+                var formData = new FormData(form);
+                
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('unsubscribe-form-container').style.display = 'none';
+                        document.getElementById('success-message').style.display = 'block';
+                    } else {
+                        document.getElementById('unsubscribe-form-container').style.display = 'none';
+                        document.getElementById('error-message').style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('unsubscribe-form-container').style.display = 'none';
+                    document.getElementById('error-message').style.display = 'block';
+                });
+            });
+        </script>
     </body>
 </html>
